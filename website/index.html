@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHaRe-HCM AF risk score</title>
+<meta name="description" content="Predicted annual risk of incident atrial fibrillation in adults with hypertrophic cardiomyopathy.">
+<style>
+  :root {
+    color-scheme: light;
+    --page:#f3f6fb; --surface:#ffffff; --ink:#191919; --ink2:#5f6673; --line:#e7e9ee;
+    --field:#ffffff; --field-line:#cfd5df; --accent:#1b64be; --accent-ink:#ffffff;
+    --good:#0aac23; --critical:#dc3c3d; --warning:#fbb315; --level-off:#cfd5df;
+    --hero-a:#0e3d7e; --hero-b:#1b64be; --shadow:0 1px 2px rgba(16,32,64,.06),0 10px 30px rgba(16,32,64,.07);
+    --chip:#f1f4f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030;
+      --field:#111111; --field-line:#474747; --accent:#338ced; --accent-ink:#0b0b0b;
+      --level-off:#474747; --hero-a:#0b1f3d; --hero-b:#12407a;
+      --shadow:0 1px 2px rgba(0,0,0,.4); --chip:#232323;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030;
+    --field:#111111; --field-line:#474747; --accent:#338ced; --accent-ink:#0b0b0b;
+    --level-off:#474747; --hero-a:#0b1f3d; --hero-b:#12407a;
+    --shadow:0 1px 2px rgba(0,0,0,.4); --chip:#232323;
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); background:var(--page); }
+  .hero { color:#fff; background:linear-gradient(120deg,var(--hero-a) 0%,var(--hero-b) 100%); }
+  .hero-in { max-width:1180px; margin:0 auto; padding:34px 20px 72px; display:flex; flex-wrap:wrap;
+             gap:18px 28px; align-items:flex-start; }
+  .hero-main { flex:1; min-width:260px; }
+  .hero-side { margin-left:auto; align-self:center; display:flex; flex-wrap:wrap; gap:16px 26px; }
+  .cp { display:flex; align-items:center; gap:14px; }
+  .cp .av { width:68px; height:68px; font-size:24px; border:3px solid rgba(255,255,255,.92);
+            box-shadow:0 8px 22px rgba(0,0,0,.28); }
+  .cp-label { display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:.08em;
+              color:rgba(255,255,255,.8); }
+  .cp-name { display:block; font-size:19px; font-weight:700; color:#fff; line-height:1.25; }
+  .cp-role { display:block; font-size:13.5px; color:rgba(255,255,255,.86); }
+  .cp-role a { color:#fff; }
+  @media (max-width:640px) { .hero-side { margin-left:0; } }
+  .hero h1 { max-width:920px; }
+  .authors { flex-basis:100%; display:flex; gap:26px 44px; margin-top:6px; }
+  .agrp { flex:1 1 0; min-width:0; }
+  .agrp-label { display:flex; align-items:center; gap:12px; font-size:11.5px; font-weight:700;
+                text-transform:uppercase; letter-spacing:.08em; color:rgba(255,255,255,.85);
+                margin-bottom:14px; white-space:nowrap; }
+  .agrp-label::after { content:""; flex:1; height:1px; background:rgba(255,255,255,.35); }
+  .agrp-people { display:grid; gap:20px; grid-template-columns:repeat(var(--n), minmax(0,1fr)); }
+  .au { margin:0; min-width:0; }
+  .au .av { display:grid; place-items:center; width:100%; max-width:230px; height:auto; aspect-ratio:1 / 1;
+            min-height:0; overflow:hidden; border-radius:0; object-fit:cover; border:3px solid #fff;
+            box-shadow:0 10px 24px rgba(0,0,0,.28); font-size:clamp(20px, 3.6vw, 48px); }
+  .au figcaption { margin-top:10px; }
+  .au-name { display:block; font-weight:700; font-size:15px; color:#fff; line-height:1.3; overflow-wrap:anywhere; }
+  .au-role { display:block; font-size:12.5px; color:rgba(255,255,255,.85); overflow-wrap:anywhere; }
+  .au-role a { color:#fff; }
+  @media (max-width:560px) {
+    .authors { flex-direction:column; gap:20px; }
+    .agrp { flex:none !important; width:100%; }
+    .agrp-people { gap:14px; justify-content:center;
+                   grid-template-columns:repeat(auto-fit, min(120px, calc((100% - 28px) / 3))); }
+  }
+  .about { max-width:1180px; margin:10px auto 0; padding:0 20px; }
+  .about .card { padding:24px 28px 8px; }
+  .about h2 { margin:0 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink2); }
+  .arow { display:grid; grid-template-columns:240px minmax(0,1fr); gap:6px 36px; padding:18px 0;
+          border-top:1px solid var(--line); }
+  .arow:first-of-type { border-top:0; }
+  .arow h3 { margin:0; font-size:15px; line-height:1.5; }
+  .arow p { margin:0 0 8px; line-height:1.6; }
+  .arow ul { margin:0; padding-left:18px; line-height:1.6; }
+  .arow li { margin:0 0 6px; }
+  .arow li:last-child { margin-bottom:0; }
+  .arow sup a { color:var(--accent); text-decoration:none; font-weight:700; }
+  .abbr { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:5px 28px; margin:0; font-size:14px; }
+  .abbr div { display:flex; gap:12px; }
+  .abbr dt { font-weight:700; min-width:58px; }
+  .abbr dd { margin:0; color:var(--ink2); }
+  .refs-list { margin:0; padding-left:20px; font-size:14px; line-height:1.6; color:var(--ink2); }
+  .refs-list a { color:var(--accent); }
+  .eq { margin:0 0 14px; }
+  .eq:last-child { margin-bottom:0; }
+  .eq b { display:block; margin-bottom:2px; }
+  .eq p { margin:0 0 4px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .eq sup { font-size:.82em; }
+  .eq sup sup { font-size:.9em; }
+  .nw { white-space:nowrap; }
+  @media (max-width:760px) { .arow { grid-template-columns:1fr; } }
+  .logo { flex:none; width:52px; height:52px; border-radius:14px; background:rgba(255,255,255,.14);
+          display:grid; place-items:center; }
+  .hero h1 { margin:0; font-size:30px; line-height:1.2; letter-spacing:-.01em; }
+  .hero p { margin:6px 0 0; color:rgba(255,255,255,.86); max-width:680px; }
+  .credit { display:flex; align-items:center; gap:10px; margin-top:16px; font-size:14px; color:rgba(255,255,255,.92); }
+  .stack { display:flex; }
+  .stack .av { width:32px; height:32px; font-size:12px; border:2px solid rgba(255,255,255,.9); margin-left:-8px; }
+  .stack .av:first-child { margin-left:0; }
+  main { max-width:1180px; margin:-48px auto 0; padding:0 20px 32px; display:grid;
+         grid-template-columns:320px 1fr; gap:22px; align-items:start; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--surface); border-radius:16px; box-shadow:var(--shadow); border:1px solid var(--line); }
+  .form { padding:20px; }
+  .form h2, .results h2, .creators h2 { margin:0 0 14px; font-size:13px; text-transform:uppercase;
+          letter-spacing:.06em; color:var(--ink2); }
+  .field { margin-bottom:14px; }
+  .lab { display:block; font-weight:600; font-size:13px; margin-bottom:6px; }
+  .opt { margin-left:4px; font-weight:400; color:var(--ink2); }
+  input, select { width:100%; padding:9px 11px; border:1px solid var(--field-line); border-radius:9px;
+                  font:inherit; background:var(--field); color:inherit; }
+  input:focus, select:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .seg { display:flex; padding:3px; gap:3px; background:var(--chip); border-radius:10px; }
+  .seg button { flex:1; padding:7px 8px; border:0; background:transparent; border-radius:8px; cursor:pointer;
+                font:inherit; font-size:13px; font-weight:600; color:var(--ink2); }
+  .seg button.on { background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  .sfx { position:relative; }
+  .sfx input { padding-right:46px; }
+  .sfx span { position:absolute; right:11px; top:50%; transform:translateY(-50%); color:var(--ink2);
+              font-size:13px; pointer-events:none; }
+  .hint { font-size:12.5px; color:var(--ink2); margin:6px 0 0; }
+  .hint:empty { margin:0; }
+  /* ---- the result ---- */
+  .results { padding:20px 22px 22px; position:sticky; top:16px; container-type:inline-size; }
+  @media (max-width:900px) { .results { position:static; } }
+  .risk-head { display:flex; flex-wrap:wrap; align-items:center; gap:12px 26px; min-height:60px; }
+  .risk-num { font-size:56px; line-height:1; font-weight:700; letter-spacing:-.02em;
+              font-variant-numeric:tabular-nums; }
+  .risk-unit { margin-left:8px; font-size:15px; color:var(--ink2); }
+  .risk-wait { margin:0; font-size:15px; color:var(--ink2); }
+  .cat { display:inline-flex; align-items:center; gap:10px; padding:8px 16px 8px 12px; border-radius:999px;
+         background:var(--chip); font-weight:700; font-size:15px; white-space:nowrap; }
+  /* three rising bars: one filled for low, two for intermediate, three for high */
+  .lvl { flex:none; display:inline-flex; align-items:flex-end; gap:2px; height:16px; }
+  .lvl i { width:5px; border-radius:1.5px; background:var(--level-off); }
+  .lvl i:nth-child(1) { height:6px; }
+  .lvl i:nth-child(2) { height:11px; }
+  .lvl i:nth-child(3) { height:16px; }
+  .lvl.low i:nth-child(1) { background:var(--good); }
+  .lvl.mid i:nth-child(-n+2) { background:var(--warning); }
+  .lvl.high i { background:var(--critical); }
+  .scale { margin-top:24px; }
+  .bar { position:relative; height:8px; }
+  .zone { position:absolute; top:0; height:8px; border-radius:4px; opacity:.3; }
+  .zone.low { background:var(--good); }
+  .zone.mid { background:var(--warning); }
+  .zone.high { background:var(--critical); }
+  .zone.on { opacity:1; }
+  .pin { position:absolute; top:-5px; width:18px; height:18px; margin-left:-9px; border-radius:50%;
+         background:var(--ink); border:3px solid var(--surface); box-shadow:0 0 0 1px rgba(0,0,0,.12); }
+  .ticks { position:relative; height:18px; margin-top:9px; font-size:12.5px; color:var(--ink2);
+           font-variant-numeric:tabular-nums; }
+  .ticks span { position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; }
+  .ticks span:first-child { transform:none; }
+  .cats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:20px; }
+  .catbox { display:flex; align-items:center; gap:12px; padding:11px 14px; border:1px solid var(--line);
+            border-radius:12px; min-width:0; }
+  .catbox.on { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .catbox b { display:block; font-size:14px; line-height:1.35; }
+  .catbox .rng { display:block; font-size:13px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  @container (max-width:560px) {
+    .cats { grid-template-columns:1fr; }
+    .risk-num { font-size:46px; }
+  }
+  .used { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:18px 0 0; font-size:13.5px;
+          color:var(--ink2); }
+  .m-badge { display:inline-block; padding:1px 9px; border-radius:999px; background:var(--chip);
+             color:var(--ink); font-size:11.5px; font-weight:700; white-space:nowrap; }
+  .m-note { display:flex; gap:8px; align-items:flex-start; margin-top:12px; font-size:13px; color:var(--ink); }
+  .m-note::before { content:"i"; flex:none; width:16px; height:16px; border-radius:50%; background:var(--warning);
+                    color:#0b0b0b; font-weight:800; font-size:11px; display:grid; place-items:center; margin-top:2px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .creators { max-width:1180px; margin:10px auto 0; padding:0 20px; }
+  .creators .card { padding:22px; }
+  .groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:26px 40px; }
+  .grp h3 { margin:0 0 14px; font-size:13px; font-weight:700; color:var(--accent);
+            text-transform:uppercase; letter-spacing:.06em; }
+  .people { display:flex; flex-wrap:wrap; gap:22px 32px; }
+  .person { display:flex; align-items:center; gap:16px; margin:0; }
+  .person .av { width:84px; height:84px; font-size:28px; border:3px solid var(--surface);
+                box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(16,32,64,.12); }
+  .person figcaption strong { display:block; font-size:16px; }
+  .person figcaption span { display:block; color:var(--ink2); font-size:13.5px; }
+  .person figcaption a { color:var(--accent); font-size:13.5px; text-decoration:none; }
+  .av { border-radius:50%; object-fit:cover; display:grid; place-items:center; font-weight:700;
+        color:#fff; background:linear-gradient(135deg,#257de0,#0e3d7e); flex:none; }
+  footer { max-width:1180px; margin:0 auto; padding:22px 20px 44px; color:var(--ink2); font-size:13px; }
+  @media print {
+    .hero { background:none; color:var(--ink); } .hero p, .credit { color:var(--ink2); }
+    .cp-name, .cp-label, .cp-role, .cp-role a, .au-name, .agrp-label, .au-role { color:var(--ink) !important; }
+    main { margin-top:0; } .results { position:static; } .card { box-shadow:none; }
+  }
+  /* phone header, after the base rules so it wins */
+  @media (max-width:640px) {
+    .hero h1 { font-size:22px; }
+    .hero-in { gap:12px; padding-top:24px; }
+    .logo { width:42px; height:42px; border-radius:12px; }
+    .hero-main { flex-basis:100%; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="logo" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.2-4.4-9.4-8.6C1 8.8 2.8 5 6.6 5c2.1 0 3.5 1.2 4.4 2.6C11.9 6.2 13.3 5 15.4 5c3.8 0 5.6 3.8 4 6.9-2.2 4.2-7.4 8.6-7.4 8.6z"/><path d="M3.2 12.3h3.9l1.6-3.1 2.6 6.2 2-4.1h7.5"/></svg>
+    </div>
+    <div class="hero-main">
+      <h1>SHaRe-HCM AF risk score</h1>
+      <p>Predicted annual risk of incident atrial fibrillation in adults with hypertrophic cardiomyopathy.</p>
+      
+    </div>
+    <div class="authors" aria-label="Authors"><div class="agrp" style="flex:2 1 20px"><span class="agrp-label">Created by</span><div class="agrp-people" style="--n:2"><figure class="au"><img class="av" src="img/creator_1.jpg" alt="Cristian Topriceanu, MBBS PhD"><figcaption><span class="au-name">Cristian Topriceanu, MBBS PhD</span></figcaption></figure><figure class="au"><img class="av" src="img/creator_2.png" alt="Carolyn Y. Ho, MD"><figcaption><span class="au-name">Carolyn Y. Ho, MD</span></figcaption></figure></div></div></div>
+  </div>
+</header>
+<main>
+  <section class="card form" aria-label="Patient details">
+    <h2>Patient</h2>
+    <div class="field"><label class="lab" for="age">Age at evaluation (years)</label>
+      <input id="age" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div class="field"><span class="lab" id="nyhaLab">NYHA class</span>
+      <div class="seg" id="nyhaSeg" role="group" aria-labelledby="nyhaLab"></div></div>
+    <div class="field"><span class="lab" id="nsvtLab">Prior NSVT</span>
+      <div class="seg" id="nsvtSeg" role="group" aria-labelledby="nsvtLab"></div></div>
+    <div class="field"><label class="lab" for="la">LA diameter</label>
+      <div class="sfx"><input id="la" type="text" inputmode="decimal" autocomplete="off"><span>mm</span></div></div>
+    <div class="field"><label class="lab" for="mwt">LV maximal wall thickness</label>
+      <div class="sfx"><input id="mwt" type="text" inputmode="decimal" autocomplete="off"><span>mm</span></div></div>
+    <div class="field"><span class="lab" id="lvotLab">Resting LVOT gradient</span>
+      <div class="seg" id="lvotSeg" role="group" aria-labelledby="lvotLab"></div></div>
+    <div class="field"><label class="lab" for="geno">Genotype<span class="opt">(optional)</span></label>
+      <select id="geno">
+        <option value="" selected>Not genotyped or not known</option>
+        <option value="none">Non-sarcomeric HCM (no P/LP variant)</option>
+        <option value="myh7">P/LP MYH7 carrier</option>
+        <option value="other">Other P/LP carrier</option>
+      </select>
+      <p class="hint" id="genoHint"></p></div>
+    <p class="hint">Developed in adults (18 years or older) with HCM and no prior AF.</p>
+  </section>
+  <section class="card results" aria-label="Predicted annual AF risk">
+    <h2>Predicted annual AF risk</h2>
+    <div class="risk-head">
+      <p class="risk-wait" id="riskWait">Enter age, LA diameter and LV maximal wall thickness.</p>
+      <div id="riskFig" hidden><span class="risk-num" id="riskNum"></span><span class="risk-unit">per year</span></div>
+      <div class="cat" id="cat" hidden><span class="lvl" id="catLvl" aria-hidden="true"><i></i><i></i><i></i></span><span id="catText"></span></div>
+    </div>
+    <div class="scale" id="scale" role="img" aria-label="Risk scale">
+      <div class="bar" id="bar"><span class="pin" id="pin" hidden></span></div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+    </div>
+    <div class="cats" id="cats"></div>
+    <p class="used" id="used" hidden><span class="m-badge" id="usedBadge"></span><span id="usedText"></span></p>
+    <div id="notes"></div>
+    <p class="sr" id="live" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<section class="about" aria-label="About the risk score"><div class="card"><h2>About the risk score</h2><div class="arow"><h3>Study population</h3><div><ul><li><b>Derivation:</b> 4174 genotyped adults with HCM and no prior AF from SHaRe. 372 (9%) developed AF within 5 years. <b>AF definition in SHaRe:</b> newly diagnosed paroxysmal, persistent or permanent AF, identified on electrocardiography, Holter or telemetry.</li><li><b>External validation:</b> 1074 participants from HCMR. 55 (5%) developed clinically significant AF within 5 years. <b>AF definition in HCMR:</b> AF requiring electrical cardioversion, catheter ablation or hospitalization for more than 24 hours, or a clinical decision to accept permanent AF in a patient previously in sinus rhythm.</li></ul></div></div><div class="arow"><h3>Predictors</h3><div><ul><li><b>Age</b> at the evaluation, in years.</li><li><b>NYHA class</b> II-IV symptoms.</li><li><b>Prior NSVT:</b> 3 or more beats at more than 120 beats/min, lasting less than 30 seconds, on Holter or telemetry.</li><li><b>LA diameter</b> and <b>LV MWT</b> on echocardiography, in mm.</li><li><b>LVOT gradient</b> of 30 mmHg or more at rest.</li><li><b>Genotype:</b> non-sarcomeric HCM (no P/LP sarcomere variant), P/LP <i>MYH7</i> carrier, or carrier of a P/LP variant in another sarcomere gene.</li></ul></div></div><div class="arow"><h3>Equations</h3><div><div id="eqBox"></div></div></div><div class="arow"><h3>Risk categories</h3><div><p>The predicted annual AF risk is grouped as low (&lt;1% per year), intermediate (1-2% per year) or high (&gt;2% per year).</p></div></div><div class="arow"><h3>With and without genotype</h3><div><p>When no genotype is entered, this page uses the score re-fitted without genotype. Performance is slightly better with genotype.</p><p>In the derivation cohort across 50 datasets generated with multiple imputation, the C-index without genotype was 0.74 (95% CI: 0.71, 0.77), similar to the one that included the genotype 0.75 (95% CI: 0.72, 0.77) (p=0.074). According to the decision curve analysis, the net benefit at most thresholds was similar, although slightly higher for the risk score including genotype.</p></div></div><div class="arow"><h3>Abbreviations</h3><div><dl class="abbr"><div><dt>AF</dt><dd>atrial fibrillation</dd></div><div><dt>CI</dt><dd>confidence interval</dd></div><div><dt>HCM</dt><dd>hypertrophic cardiomyopathy</dd></div><div><dt>HCMR</dt><dd>Hypertrophic Cardiomyopathy Registry</dd></div><div><dt>LA</dt><dd>left atrium</dd></div><div><dt>LV</dt><dd>left ventricle</dd></div><div><dt>LVOT</dt><dd>left ventricular outflow tract</dd></div><div><dt>MWT</dt><dd>maximal wall thickness</dd></div><div><dt>MYH7</dt><dd>&beta;-myosin heavy chain 7</dd></div><div><dt>NSVT</dt><dd>non-sustained ventricular tachycardia</dd></div><div><dt>NYHA</dt><dd>New York Heart Association</dd></div><div><dt>P/LP</dt><dd>pathogenic or likely pathogenic</dd></div><div><dt>SHaRe</dt><dd>Sarcomeric Human Cardiomyopathy Registry</dd></div></dl></div></div></div></section>
+<footer>The SHaRe-HCM AF risk score estimates the annual risk of incident atrial fibrillation in adults with hypertrophic cardiomyopathy and no prior atrial fibrillation. For research and education only, not for clinical decision making.</footer>
+<script>window.AF_MODEL = {"genotype":{"baseline":0.9999425,"coef":{"age":0.0419,"nyha":0.397,"nsvt":0.336,"myh7":0.741,"other_plp":0.277,"la":0.062,"mwt":0.0296,"lvot":0.241}},"no_genotype":{"baseline":0.999918586744843,"coef":{"age":0.0374,"nyha":0.376,"nsvt":0.333,"la":0.0626,"mwt":0.035,"lvot":0.178}},"cuts":[1,2],"scale_max":6};</script>
+<script>
+(function () {
+  "use strict";
+  var M = window.AF_MODEL, cuts = M.cuts, smax = M.scale_max;
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { nyha: 0, nsvt: 0, lvot: 0 };
+
+  /* a typed number, with a point or a comma as decimal mark. NaN when empty or not a number */
+  function num(el) {
+    var s = String(el.value).trim().replace(",", ".");
+    return /^(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN;
+  }
+
+  /* ---- the two equations ----
+     x: age (years), la and mwt (mm), nyha, nsvt and lvot (0 or 1),
+        geno "" (not entered), "none", "myh7" or "other".
+     With a genotype the score with genotype is used, without one the score
+     that was re-fitted without genotype. */
+  function modelFor(x) { return x.geno ? M.genotype : M.no_genotype; }
+  function prognosticIndex(x) {
+    var c = modelFor(x).coef;
+    var s = c.age * x.age + c.nyha * x.nyha + c.nsvt * x.nsvt + c.la * x.la + c.mwt * x.mwt + c.lvot * x.lvot;
+    if (x.geno === "myh7") s += c.myh7;
+    if (x.geno === "other") s += c.other_plp;
+    return s;
+  }
+  /* annual risk = 1 - baseline ^ (e ^ prognostic index) */
+  function annualRisk(x) {
+    return -Math.expm1(Math.exp(prognosticIndex(x)) * Math.log(modelFor(x).baseline));
+  }
+  /* 0 low, 1 intermediate, 2 high. p is the annual risk in percent.
+     Same rule as cut(rate_annual, breaks = c(-Inf, 0.01, 0.02, Inf)) in R */
+  function category(p) { return p <= cuts[0] ? 0 : (p <= cuts[1] ? 1 : 2); }
+  window.AF_RISK = annualRisk;
+  window.AF_CATEGORY = category;
+
+  var CATS = [
+    { key: "low",  name: "Low risk",          range: "<" + cuts[0] + "%" },
+    { key: "mid",  name: "Intermediate risk", range: cuts[0] + "-" + cuts[1] + "%" },
+    { key: "high", name: "High risk",         range: ">" + cuts[1] + "%" }
+  ];
+
+  /* a value that rounds onto a cut-off is shown with more decimals, so the
+     number on screen never disagrees with its category */
+  function fmtPct(p) {
+    var d = 2, s = p.toFixed(d);
+    while (d < 6 && cuts.some(function (c) { return Number(s) === c && p !== c; })) { d++; s = p.toFixed(d); }
+    return s;
+  }
+
+  function seg(el, values, labels, current, onPick) {
+    el.innerHTML = "";
+    values.forEach(function (v) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("data-v", v);
+      b.textContent = (labels && labels[v]) || v;
+      b.setAttribute("aria-pressed", v === current ? "true" : "false");
+      if (v === current) b.className = "on";
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(el.children, function (x) {
+          x.classList.toggle("on", x === b);
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+        onPick(v);
+      });
+      el.appendChild(b);
+    });
+  }
+
+  /* ---- build the page ---- */
+  seg($("nyhaSeg"), ["0", "1"], { "0": "I", "1": "II-IV" }, "0", function (v) { state.nyha = +v; render(); });
+  seg($("nsvtSeg"), ["0", "1"], { "0": "No", "1": "Yes" }, "0", function (v) { state.nsvt = +v; render(); });
+  seg($("lvotSeg"), ["0", "1"], { "0": "<30 mmHg", "1": "\u226530 mmHg" }, "0",
+      function (v) { state.lvot = +v; render(); });
+  ["age", "la", "mwt"].forEach(function (id) { $(id).addEventListener("input", render); });
+  $("geno").addEventListener("change", render);
+
+  /* the scale: one straight axis from 0 to scale_max percent per year */
+  var left = function (v) { return (100 * Math.min(Math.max(v, 0), smax) / smax).toFixed(3) + "%"; };
+  var zones = [[0, cuts[0]], [cuts[0], cuts[1]], [cuts[1], smax]].map(function (z, k) {
+    var e = document.createElement("span");
+    e.className = "zone " + CATS[k].key;
+    e.style.left = "calc(" + left(z[0]) + " + 1px)";
+    e.style.width = "calc(" + left(z[1] - z[0]) + " - 2px)";
+    $("bar").insertBefore(e, $("pin"));
+    return e;
+  });
+  [[0, "0"], [cuts[0], cuts[0] + "%"], [cuts[1], cuts[1] + "%"]].forEach(function (t) {
+    var e = document.createElement("span");
+    e.style.left = left(t[0]); e.textContent = t[1];
+    $("ticks").appendChild(e);
+  });
+  var boxes = CATS.map(function (c) {
+    var e = document.createElement("div");
+    e.className = "catbox";
+    e.innerHTML = '<span class="lvl ' + c.key + '" aria-hidden="true"><i></i><i></i><i></i></span>' +
+                  '<span><b></b><span class="rng"></span></span>';
+    e.querySelector("b").textContent = c.name;
+    e.querySelector(".rng").textContent = c.range + " per year";
+    $("cats").appendChild(e);
+    return e;
+  });
+
+  /* the equations, written out from the same numbers the calculator uses */
+  function eqHtml(title, m, withGeno) {
+    var c = m.coef, t = [];
+    t.push(c.age + " &times; age (years)");
+    t.push(c.nyha + " if NYHA class II-IV");
+    t.push(c.nsvt + " if prior NSVT");
+    if (withGeno) t.push(c.myh7 + " if P/LP <i>MYH7</i> variant or " + c.other_plp + " if other P/LP variant");
+    t.push(c.la + " &times; LA diameter (mm)");
+    t.push(c.mwt + " &times; LV MWT (mm)");
+    t.push(c.lvot + " if LVOT gradient &ge;30 mmHg");
+    return '<div class="eq"><b>' + title + "</b>" +
+           '<p>Annual AF risk = <span class="nw">1 - ' + m.baseline.toFixed(7) + "<sup>e<sup>prognostic index</sup></sup></span></p>" +
+           "<p>Prognostic index = " + t.join(" + ") + "</p></div>";
+  }
+  if ($("eqBox"))
+    $("eqBox").innerHTML = eqHtml("With genotype", M.genotype, true) +
+                           eqHtml("Without genotype", M.no_genotype, false);
+
+  function render() {
+    var x = { age: num($("age")), la: num($("la")), mwt: num($("mwt")),
+              nyha: state.nyha, nsvt: state.nsvt, lvot: state.lvot, geno: $("geno").value };
+    var ready = x.age > 0 && x.la > 0 && x.mwt > 0;
+    $("genoHint").textContent = x.geno ? "" : "Without a genotype, the score without genotype is used.";
+
+    /* notes that do not stop the calculation */
+    var notes = [];
+    if (x.age > 0 && x.age < 18) notes.push("The score was developed in adults, 18 years or older.");
+    if ((x.la > 0 && (x.la < 15 || x.la > 100)) || (x.mwt > 0 && (x.mwt < 5 || x.mwt > 60)))
+      notes.push("Check the units. LA diameter and LV maximal wall thickness are entered in mm.");
+    else if (x.mwt > 0 && x.mwt <= 13)
+      notes.push("The score was developed in patients with an LV maximal wall thickness above 13 mm.");
+    var box = $("notes");
+    box.innerHTML = "";
+    notes.forEach(function (t) {
+      var n = document.createElement("div"); n.className = "m-note"; n.textContent = t; box.appendChild(n);
+    });
+
+    $("riskWait").hidden = ready; $("riskFig").hidden = !ready; $("cat").hidden = !ready;
+    $("pin").hidden = !ready; $("used").hidden = !ready;
+    if (!ready) {
+      zones.forEach(function (z) { z.classList.remove("on"); });
+      boxes.forEach(function (b) { b.classList.remove("on"); });
+      $("scale").setAttribute("aria-label", "Risk scale. " + CATS.map(function (c) {
+        return c.name + " " + c.range; }).join(", ") + " per year.");
+      $("live").textContent = "";
+      return;
+    }
+    var p = 100 * annualRisk(x), k = category(p), txt = fmtPct(p) + "%";
+    $("riskNum").textContent = txt;
+    $("catLvl").className = "lvl " + CATS[k].key;
+    $("catText").textContent = CATS[k].name;
+    zones.forEach(function (z, i) { z.classList.toggle("on", i === k); });
+    boxes.forEach(function (b, i) { b.classList.toggle("on", i === k); });
+    $("pin").style.left = left(p);
+    $("usedBadge").textContent = x.geno ? "With genotype" : "Without genotype";
+    $("usedText").textContent = x.geno ? "Calculated with the score that includes genotype."
+                                       : "No genotype was entered, so the score without genotype was used.";
+    var say = "Predicted annual AF risk " + txt + ", " + CATS[k].name.toLowerCase() + " (" + CATS[k].range + " per year).";
+    $("scale").setAttribute("aria-label", say);
+    $("live").textContent = say;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
+
